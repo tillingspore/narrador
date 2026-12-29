@@ -1,0 +1,30 @@
+{
+  "nome": "janela_volta_para_inteiro",
+  "descricao": "Livro que entrou em janela por estimativa alta volta para modo inteiro sem apagar o bloco 0 quando a soma real cabe no limite.",
+  "cfg": {
+    "limite": 100,
+    "teto": 150,
+    "minimo_segundos": 20,
+    "capitulos_atras": 2,
+    "blocos_ouvidos_minimos": 2
+  },
+  "entrada": {
+    "blocos": [
+      {"indice": 0, "capitulo": 0, "bytes": 20, "segundos": 20, "pronto": true},
+      {"indice": 1, "capitulo": 1, "bytes": 20, "segundos": 20, "pronto": true},
+      {"indice": 2, "capitulo": 2, "bytes": 20, "segundos": 20, "pronto": true},
+      {"indice": 3, "capitulo": 3, "bytes": 20, "segundos": 20, "pronto": true}
+    ],
+    "posicao": 3,
+    "modo": "janela",
+    "ja_pronto": true,
+    "confirmada": true,
+    "preservar": false
+  },
+  "esperado": {
+    "modo": "inteiro",
+    "apagar": [],
+    "gerar": [],
+    "pronto": true
+  }
+}

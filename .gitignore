@@ -1,0 +1,35 @@
+# Ambiente Python e cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Dados pessoais, modelos pesados e amostras locais
+modelos/
+dados/
+testes/amostras/
+
+# Planejamento interno e arquivos privados de agentes de IA
+# (AGENTS.md permanece permitido no repositório)
+.plan/
+*.plan
+.claude/
+.codex/
+.cursor/
+.windsurf/
+.gemini/
+.orca/
+.spannercg/
+.ai-memory.toml
+CLAUDE.local.md
+
+# Sistema, editores e logs locais
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.idea/
+.vscode/

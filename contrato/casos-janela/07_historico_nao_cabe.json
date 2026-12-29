@@ -1,0 +1,34 @@
+{
+  "nome": "historico_nao_cabe",
+  "descricao": "Quando o histórico de c-2..c não cabe junto com p e mínimo à frente, sai primeiro o pronto mais distante à frente e depois o mais antigo atrás, preservando os blocos_ouvidos_minimos antes de p.",
+  "cfg": {
+    "limite": 100,
+    "teto": 150,
+    "minimo_segundos": 40,
+    "capitulos_atras": 2,
+    "blocos_ouvidos_minimos": 2
+  },
+  "entrada": {
+    "blocos": [
+      {"indice": 0, "capitulo": 0, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 1, "capitulo": 0, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 2, "capitulo": 1, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 3, "capitulo": 1, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 4, "capitulo": 2, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 5, "capitulo": 2, "bytes": 30, "segundos": 20, "pronto": true},
+      {"indice": 6, "capitulo": 2, "bytes": 30, "segundos": 20, "pronto": false},
+      {"indice": 7, "capitulo": 3, "bytes": 30, "segundos": 20, "pronto": true}
+    ],
+    "posicao": 5,
+    "modo": "janela",
+    "ja_pronto": true,
+    "confirmada": true,
+    "preservar": false
+  },
+  "esperado": {
+    "modo": "janela",
+    "apagar": [7, 0, 1, 2],
+    "gerar": [6],
+    "pronto": true
+  }
+}

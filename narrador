@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve o diretório real do script, permitindo rodar de qualquer cwd
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+PYTHON="$SCRIPT_DIR/.venv/bin/python"
+
+if [[ ! -x "$PYTHON" ]]; then
+    echo "Erro: ambiente virtual não encontrado em $PYTHON" >&2
+    exit 1
+fi
+
+exec "$PYTHON" - "$SCRIPT_DIR" "$@" <<'PY'
+import argparse
+import os
+import socket
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+raiz = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(raiz))
+os.chdir(raiz)
+
+parser = argparse.ArgumentParser(description="Sobe o servidor local do Narrador.")
+parser.add_argument("--porta", type=int, default=8756, help="Porta inicial (padrão: 8756).")
+parser.add_argument("--sem-navegador", action="store_true", help="Não abre o navegador automaticamente.")
+args = parser.parse_args(sys.argv[2:])
+
+
+def porta_livre(host: str, porta_inicial: int) -> int:
+    for p in range(porta_inicial, porta_inicial + 50):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                s.bind((host, p))
+                return p
+            except OSError:
+                continue
+    raise RuntimeError(f"Nenhuma porta livre encontrada a partir de {porta_inicial}.")
+
+
+host = "127.0.0.1"
+porta = porta_livre(host, args.porta)
+url = f"http://{host}:{porta}"
+
+
+def esperar_e_abrir() -> None:
+    if args.sem_navegador:
+        return
+    for _ in range(100):
+        try:
+            with urllib.request.urlopen(f"{url}/api/formatos", timeout=1) as resp:
+                if resp.status == 200:
+                    webbrowser.open(url)
+                    return
+        except Exception:
+            time.sleep(0.15)
+
+
+print(f"Narrador iniciando em {url}")
+if not args.sem_navegador:
+    threading.Thread(target=esperar_e_abrir, daemon=True).start()
+
+import uvicorn
+from servidor.app import app
+
+uvicorn.run(app, host=host, port=porta, log_level="info")
+PY

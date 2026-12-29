@@ -1,0 +1,30 @@
+{
+  "nome": "preservar_com_bloco_pendente",
+  "descricao": "Com preservar=true, mesmo acima do limite e com blocos pendentes, permanece em modo inteiro, não apaga nada e gera todos os pendentes.",
+  "cfg": {
+    "limite": 100,
+    "teto": 150,
+    "minimo_segundos": 40,
+    "capitulos_atras": 2,
+    "blocos_ouvidos_minimos": 2
+  },
+  "entrada": {
+    "blocos": [
+      {"indice": 0, "capitulo": 0, "bytes": 50, "segundos": 30, "pronto": true},
+      {"indice": 1, "capitulo": 1, "bytes": 50, "segundos": 30, "pronto": false},
+      {"indice": 2, "capitulo": 2, "bytes": 50, "segundos": 30, "pronto": true},
+      {"indice": 3, "capitulo": 3, "bytes": 50, "segundos": 30, "pronto": false}
+    ],
+    "posicao": 2,
+    "modo": "inteiro",
+    "ja_pronto": false,
+    "confirmada": true,
+    "preservar": true
+  },
+  "esperado": {
+    "modo": "inteiro",
+    "apagar": [],
+    "gerar": [1, 3],
+    "pronto": false
+  }
+}

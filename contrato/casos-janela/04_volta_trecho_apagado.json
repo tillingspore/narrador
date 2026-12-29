@@ -1,0 +1,32 @@
+{
+  "nome": "volta_trecho_apagado",
+  "descricao": "Ao voltar para trecho apagado com posição confirmada, apaga o mais distante à frente, mantém o pronto que cabe e preenche lacunas.",
+  "cfg": {
+    "limite": 100,
+    "teto": 150,
+    "minimo_segundos": 40,
+    "capitulos_atras": 2,
+    "blocos_ouvidos_minimos": 2
+  },
+  "entrada": {
+    "blocos": [
+      {"indice": 0, "capitulo": 0, "bytes": 25, "segundos": 20, "pronto": false},
+      {"indice": 1, "capitulo": 1, "bytes": 25, "segundos": 20, "pronto": false},
+      {"indice": 2, "capitulo": 2, "bytes": 25, "segundos": 20, "pronto": false},
+      {"indice": 3, "capitulo": 3, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 4, "capitulo": 4, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 5, "capitulo": 5, "bytes": 25, "segundos": 20, "pronto": true}
+    ],
+    "posicao": 0,
+    "modo": "janela",
+    "ja_pronto": true,
+    "confirmada": true,
+    "preservar": false
+  },
+  "esperado": {
+    "modo": "janela",
+    "apagar": [5, 4],
+    "gerar": [0, 1, 2],
+    "pronto": false
+  }
+}

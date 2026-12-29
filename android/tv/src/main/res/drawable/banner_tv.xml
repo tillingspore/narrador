@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- Fundo azul marca com ondas sutis -->
+    <path
+        android:fillColor="#100F1F"
+        android:pathData="M0,0h320v180h-320z" />
+    <path
+        android:fillColor="#2B3FF2"
+        android:pathData="M0,0h320v180h-320z"
+        android:fillAlpha="0.95" />
+    <path
+        android:fillColor="#1A29C7"
+        android:pathData="M0,118 C80,86 210,148 320,104 L320,180 L0,180 Z" />
+    <path
+        android:fillColor="#3E52FF"
+        android:fillAlpha="0.45"
+        android:pathData="M0,0 L320,0 L320,56 C224,84 118,28 0,66 Z" />
+
+    <!-- Marca 4 barras Narrador centralizada -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M116,74 A7,7 0 0 1 123,81 L123,99 A7,7 0 0 1 109,99 L109,81 A7,7 0 0 1 116,74 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M144,54 A7,7 0 0 1 151,61 L151,119 A7,7 0 0 1 137,119 L137,61 A7,7 0 0 1 144,54 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M172,66 A7,7 0 0 1 179,73 L179,107 A7,7 0 0 1 165,107 L165,73 A7,7 0 0 1 172,66 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M200,44 A7,7 0 0 1 207,51 L207,129 A7,7 0 0 1 193,129 L193,51 A7,7 0 0 1 200,44 Z" />
+</vector>

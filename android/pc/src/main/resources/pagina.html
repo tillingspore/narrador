@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-br">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Narrador no PC</title>
+<style>
+  body{margin:0 auto;max-width:760px;padding:24px;background:#12101f;color:#eee;font:16px/1.5 system-ui,sans-serif}
+  section{background:#1d1a30;border-radius:12px;padding:16px;margin:12px 0}
+  button,select,input{font:inherit;color:inherit;background:#2a2648;border:1px solid #4a4570;border-radius:8px;padding:6px 12px}
+  button{cursor:pointer} small{color:#a9a4c8}
+  #frase{font-size:1.3rem;min-height:4em}
+</style>
+<h1>Narrador no PC</h1>
+<section>
+  <b>TV</b> <small id="endereco"></small>
+  <div id="pendente" hidden><p>A TV pediu para parear. Digite o código que aparece nela:</p>
+    <input id="codigo" inputmode="numeric" maxlength="6" size="8"> <button id="parear">Parear</button></div>
+  <div id="tvs"></div>
+</section>
+<section>
+  <b>Importar livro</b> (.epub ou .txt) com a voz <select id="voz"></select><br>
+  <input type="file" id="arquivo" accept=".epub,.txt">
+</section>
+<div id="livros"></div>
+<section id="leitor" hidden>
+  <b id="titulo"></b> <small id="onde"></small>
+  <p id="frase"></p>
+  <button id="ant">Anterior</button> <button id="tocar">Tocar</button> <button id="prox">Próxima</button>
+  <button id="capAnt">Capítulo anterior</button> <button id="capProx">Próximo capítulo</button>
+  <audio id="audio"></audio>
+</section>
+<p id="erro" role="alert"></p>
+<script>
+const FICHA="__FICHA__", $=id=>document.getElementById(id);
+const q=o=>new URLSearchParams(o).toString();
+async function ler(u){const r=await fetch(u);if(!r.ok)throw Error(await r.text());return r.json()}
+async function mandar(u,corpo){const r=await fetch(u,{method:"POST",headers:{"X-Narrador":FICHA},body:corpo});
+  if(!r.ok){$("erro").textContent=await r.text();return false}$("erro").textContent="";return true}
+// Títulos e textos vêm de arquivos de terceiros: sempre como texto, nunca como HTML.
+function no(tag,texto,extra={}){const e=document.createElement(tag);e.textContent=texto;return Object.assign(e,extra)}
+let vozes=[], ultimo="";
+async function atualizar(){
+  const e=await ler("/api/estado");
+  $("endereco").textContent="endereço para digitar, se a TV não achar sozinha: "+e.endereco;
+  $("pendente").hidden=!e.pendentes.length;
+  if(!vozes.length){vozes=e.vozes;for(const v of vozes)$("voz").append(no("option",v.nome,{value:v.id}))}
+  const assinatura=JSON.stringify([e.livros,e.tvs]);
+  if(assinatura===ultimo||document.activeElement?.tagName==="SELECT")return;
+  ultimo=assinatura;
+  $("tvs").replaceChildren(...e.tvs.map(t=>{const d=no("div","Pareada: "+t.nome+" ");
+    d.append(no("button","Remover",{onclick:()=>mandar("/api/revogar?"+q({id:t.id}))}));return d}));
+  $("livros").replaceChildren(...e.livros.map(l=>{
+    const s=document.createElement("section"), sel=document.createElement("select");
+    for(const v of vozes)sel.append(no("option",v.nome,{value:v.id,selected:v.id===l.voz}));
+    sel.onchange=async()=>{sel.blur();parar();await mandar("/api/voz?"+q({livro:l.id,voz:sel.value}))};
+    const ativo=l.estado==="PREPARANDO"||l.estado==="NA_FILA";
+    s.append(no("b",l.titulo),no("small"," "+l.autor),document.createElement("br"),
+      no("small",l.estado.toLowerCase().replace("_"," ")+" · "+l.porcentagem+"% "+l.mensagem),document.createElement("br"),sel," ",
+      no("button",ativo?"Pausar preparo":"Preparar",{onclick:()=>mandar((ativo?"/api/pausar?":"/api/preparar?")+q({livro:l.id}))})," ",
+      no("button","Ouvir aqui",{onclick:()=>abrir(l)}));
+    return s}));
+}
+let livro=null,cap=0,i=0,frases=[],total=0,tocando=false,espera=0;
+const audio=$("audio");
+function parar(){tocando=false;clearTimeout(espera);audio.pause();$("tocar").textContent="Tocar"}
+async function carregar(n){const c=await ler("/api/capitulo?"+q({livro:livro.id,n}));cap=n;frases=c.frases;total=c.total;
+  $("titulo").textContent=livro.titulo;$("onde").textContent=c.titulo}
+async function abrir(l){parar();livro=l;$("leitor").hidden=false;await carregar(l.capitulo);
+  i=Math.max(0,frases.findIndex(f=>f.i===l.frase));mostrar();$("leitor").scrollIntoView()}
+function mostrar(){$("frase").textContent=frases[i]?.texto??""}
+async function tocar(){
+  clearTimeout(espera);if(!tocando)return;
+  let f=frases[i];
+  if(f&&!f.audio){await carregar(cap);f=frases[i];
+    if(f&&!f.audio){$("erro").textContent="Gerando esta frase…";
+      mandar("/api/posicao?"+q({livro:livro.id,cap,frase:f.i,tocando:true}));espera=setTimeout(tocar,1500);return}}
+  if(!f)return parar();
+  mostrar();mandar("/api/posicao?"+q({livro:livro.id,cap,frase:f.i,tocando:true}));
+  audio.src="/audio?"+q({livro:livro.id,nome:f.audio});audio.play().catch(parar);
+}
+async function andar(d){clearTimeout(espera);audio.pause();
+  if(i+d>=frases.length){if(cap+1>=total)return parar();await carregar(cap+1);i=0}
+  else if(i+d<0){if(!cap)return;await carregar(cap-1);i=frases.length-1}
+  else i+=d;
+  mostrar();tocar()}
+async function capitulo(d){if(cap+d<0||cap+d>=total)return;clearTimeout(espera);audio.pause();await carregar(cap+d);i=0;mostrar();tocar()}
+audio.onended=()=>{espera=setTimeout(()=>andar(1),frases[i]?.pausa??250)};
+$("tocar").onclick=()=>{if(tocando)return parar();tocando=true;$("tocar").textContent="Pausar";tocar()};
+$("ant").onclick=()=>andar(-1);$("prox").onclick=()=>andar(1);
+$("capAnt").onclick=()=>capitulo(-1);$("capProx").onclick=()=>capitulo(1);
+$("parear").onclick=async()=>{if(await mandar("/api/parear?"+q({codigo:$("codigo").value})))$("codigo").value=""};
+$("arquivo").onchange=async()=>{const a=$("arquivo").files[0];if(!a)return;$("erro").textContent="Importando…";
+  await mandar("/api/importar?"+q({nome:a.name,voz:$("voz").value}),a);$("arquivo").value=""};
+setInterval(()=>atualizar().catch(()=>$("erro").textContent="O Narrador do PC não está respondendo."),2000);atualizar();
+</script>

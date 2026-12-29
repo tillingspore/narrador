@@ -1,0 +1,32 @@
+{
+  "nome": "historico_parcial_e_avanco",
+  "descricao": "Mantém o histórico mais recente que cabe no limite, apaga o mais antigo de c-2 e usa o espaço restante para gerar adiante.",
+  "cfg": {
+    "limite": 100,
+    "teto": 150,
+    "minimo_segundos": 20,
+    "capitulos_atras": 2,
+    "blocos_ouvidos_minimos": 2
+  },
+  "entrada": {
+    "blocos": [
+      {"indice": 0, "capitulo": 0, "bytes": 20, "segundos": 20, "pronto": true},
+      {"indice": 1, "capitulo": 1, "bytes": 20, "segundos": 20, "pronto": true},
+      {"indice": 2, "capitulo": 1, "bytes": 20, "segundos": 20, "pronto": true},
+      {"indice": 3, "capitulo": 2, "bytes": 20, "segundos": 20, "pronto": true},
+      {"indice": 4, "capitulo": 2, "bytes": 30, "segundos": 20, "pronto": true},
+      {"indice": 5, "capitulo": 3, "bytes": 25, "segundos": 20, "pronto": false}
+    ],
+    "posicao": 4,
+    "modo": "janela",
+    "ja_pronto": true,
+    "confirmada": true,
+    "preservar": false
+  },
+  "esperado": {
+    "modo": "janela",
+    "apagar": [0],
+    "gerar": [5],
+    "pronto": true
+  }
+}

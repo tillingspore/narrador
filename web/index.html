@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Narrador</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%232B3FF2'/%3E%3Crect x='4' y='10' width='3' height='8' rx='1.5' fill='%23fff'/%3E%3Crect x='9.5' y='6' width='3' height='16' rx='1.5' fill='%23fff'/%3E%3Crect x='15' y='8.5' width='3' height='11' rx='1.5' fill='%23fff'/%3E%3Crect x='20.5' y='4.5' width='3' height='19' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+  <div id="app" class="app">
+    <!-- Tela da Biblioteca -->
+    <section id="tela-biblioteca" class="tela-biblioteca" aria-label="Biblioteca de livros">
+      <header class="topo-biblioteca">
+        <div class="marca">
+          <svg class="icone-marca" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="2" y="9" width="3.5" height="10" rx="1.75" fill="currentColor"/>
+            <rect x="8" y="4" width="3.5" height="20" rx="1.75" fill="currentColor"/>
+            <rect x="14" y="7" width="3.5" height="14" rx="1.75" fill="currentColor"/>
+            <rect x="20" y="2" width="3.5" height="24" rx="1.75" fill="currentColor"/>
+          </svg>
+          <span class="nome-marca">Narrador</span>
+        </div>
+        <div class="acoes-biblioteca">
+          <button id="btn-colar-texto" class="btn btn-secundario" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <rect x="8" y="2" width="8" height="4" rx="1"/>
+              <path d="M8 12h8M8 16h5"/>
+            </svg>
+            <span>Colar texto</span>
+          </button>
+          <button id="btn-importar-arquivos" class="btn btn-primario" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4M7 9l5-5 5 5"/>
+              <path d="M4 20h16"/>
+            </svg>
+            <span>Importar livros</span>
+          </button>
+          <input id="input-arquivos" type="file" multiple hidden>
+        </div>
+      </header>
+
+      <main id="conteudo-principal" class="conteudo-biblioteca">
+        <div id="aviso-biblioteca" class="aviso-inline" role="status" aria-live="polite" hidden></div>
+        <div id="destaque-recente" class="destaque-recente" hidden></div>
+        <div id="estante-container" class="estante-container"></div>
+        <section id="biblioteca-vazia" class="biblioteca-vazia" hidden>
+          <div class="vazia-conteudo">
+            <h1 class="vazia-titulo">Solte seu primeiro livro aqui</h1>
+            <p class="vazia-texto">Arraste um ou mais arquivos para qualquer lugar desta janela, escolha pelo botão abaixo ou cole um texto para começar a ouvir.</p>
+            <div class="vazia-acoes">
+              <button id="btn-importar-vazia" class="btn btn-primario btn-grande" type="button">Importar livros</button>
+              <button id="btn-colar-vazia" class="btn btn-secundario btn-grande" type="button">Colar texto</button>
+            </div>
+            <p id="formatos-suportados" class="vazia-formatos"></p>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <!-- Tela do Leitor -->
+    <section id="tela-leitor" class="tela-leitor" aria-label="Leitor e tocador" hidden>
+      <header class="topo-leitor">
+        <div class="topo-leitor-esquerda">
+          <button id="btn-voltar" class="btn-icone btn-no-livro" type="button" aria-label="Voltar para a biblioteca" title="Voltar (Esc)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <div class="leitor-identidade">
+            <h1 id="leitor-titulo-livro" class="leitor-titulo-livro"></h1>
+            <p id="leitor-titulo-capitulo" class="leitor-titulo-capitulo"></p>
+          </div>
+        </div>
+        <div class="topo-leitor-direita">
+          <button id="btn-preparar-livro" class="btn-pilula btn-no-livro" type="button" aria-label="Preparar livro" aria-expanded="false" aria-controls="painel-preparar" title="Preparar livro">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12M7 10l5 5 5-5"/>
+              <path d="M4 19h16"/>
+            </svg>
+            <span class="rotulo-btn">Preparar livro</span>
+          </button>
+          <button id="btn-modo-foco" class="btn-pilula btn-no-livro" type="button" aria-pressed="false" title="Alternar modo Foco (F)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/>
+            </svg>
+            <span class="rotulo-btn">Foco</span>
+          </button>
+          <button id="btn-sumario" class="btn-icone btn-no-livro" type="button" aria-label="Sumário de capítulos" aria-expanded="false" aria-controls="painel-sumario" title="Sumário (S)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h12M4 18h16"/>
+            </svg>
+          </button>
+          <button id="btn-aparencia" class="btn-icone btn-no-livro" type="button" aria-label="Aparência do leitor" aria-expanded="false" aria-controls="painel-aparencia" title="Aparência">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4z"/>
+              <path d="M13.5 6.5l4 4"/>
+            </svg>
+          </button>
+          <button id="btn-atalhos" class="btn-icone btn-no-livro somente-desktop" type="button" aria-label="Atalhos de teclado" title="Atalhos (?)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 4"/>
+              <circle cx="12" cy="17" r="0.8" fill="currentColor"/>
+            </svg>
+          </button>
+          <button id="btn-excluir-livro-leitor" class="btn-icone btn-no-livro somente-desktop" type="button" aria-label="Excluir livro" title="Excluir livro">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="area-leitura" class="area-leitura" tabindex="-1">
+        <div id="banner-status-leitor" class="banner-status-leitor" role="alert" hidden>
+          <span id="texto-status-leitor"></span>
+          <button id="btn-tentar-novamente" class="btn btn-secundario" type="button" hidden>Tentar de novo</button>
+        </div>
+
+        <div id="banner-trecho" class="banner-status-leitor banner-info" role="status" aria-live="polite" hidden>
+          <span id="texto-trecho">Preparando este trecho…</span>
+        </div>
+
+        <article id="texto-pagina" class="texto-pagina" aria-label="Texto do capítulo"></article>
+
+        <section id="texto-foco" class="texto-foco" aria-label="Modo foco" hidden>
+          <button id="foco-anterior" class="foco-vizinha" type="button" aria-label="Ir para frase anterior"></button>
+          <p id="foco-atual" class="foco-atual" aria-live="polite"></p>
+          <button id="foco-proxima" class="foco-vizinha" type="button" aria-label="Ir para próxima frase"></button>
+        </section>
+
+        <button id="btn-voltar-leitura" class="btn-voltar-leitura" type="button" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12l7 7 7-7"/>
+          </svg>
+          <span>Voltar para a leitura</span>
+        </button>
+      </main>
+
+      <!-- Tocador inferior -->
+      <footer id="tocador" class="tocador" aria-label="Controles de áudio">
+        <div class="onda-wrapper">
+          <div id="onda-tooltip" class="onda-tooltip" role="tooltip" hidden></div>
+          <canvas
+            id="onda-capitulo"
+            class="onda-capitulo"
+            role="slider"
+            tabindex="0"
+            aria-label="Posição no capítulo"
+            aria-valuemin="1"
+            aria-valuemax="1"
+            aria-valuenow="1"
+            aria-valuetext="Frase 1 de 1"
+          ></canvas>
+        </div>
+
+        <div class="tocador-barra">
+          <div class="tocador-info">
+            <span id="tocador-posicao" class="tocador-posicao">Frase 0 / 0</span>
+            <span id="tocador-restante" class="tocador-restante">—</span>
+            <span id="tocador-preparando" class="tocador-preparando" hidden>Preparando áudio…</span>
+          </div>
+
+          <div class="tocador-controles-principais">
+            <button id="btn-cap-anterior" class="btn-icone btn-no-livro" type="button" aria-label="Capítulo anterior" title="Capítulo anterior (Shift+←)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="4" y="5" width="2.5" height="14" rx="1"/>
+                <path d="M14 6l-7 6 7 6V6zM21 6l-7 6 7 6V6z"/>
+              </svg>
+            </button>
+            <button id="btn-frase-anterior" class="btn-icone btn-no-livro" type="button" aria-label="Frase anterior" title="Frase anterior (←)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="5" y="5" width="2.5" height="14" rx="1"/>
+                <path d="M19 6l-9 6 9 6V6z"/>
+              </svg>
+            </button>
+            <button id="btn-tocar-pausar" class="btn-tocar-grande" type="button" aria-label="Ouvir" aria-describedby="tocador-motivo" title="Tocar ou pausar (Espaço)">
+              <svg id="icone-tocar" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 5l13 7-13 7V5z"/>
+              </svg>
+              <svg id="icone-pausar" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                <rect x="6" y="5" width="4.5" height="14" rx="1"/>
+                <rect x="13.5" y="5" width="4.5" height="14" rx="1"/>
+              </svg>
+            </button>
+            <button id="btn-frase-proxima" class="btn-icone btn-no-livro" type="button" aria-label="Próxima frase" title="Próxima frase (→)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="16.5" y="5" width="2.5" height="14" rx="1"/>
+                <path d="M5 6l9 6-9 6V6z"/>
+              </svg>
+            </button>
+            <button id="btn-cap-proximo" class="btn-icone btn-no-livro" type="button" aria-label="Próximo capítulo" title="Próximo capítulo (Shift+→)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="17.5" y="5" width="2.5" height="14" rx="1"/>
+                <path d="M3 6l7 6-7 6V6zM10 6l7 6-7 6V6z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="tocador-controles-secundarios somente-desktop">
+            <label class="controle-compacto" for="select-voz">
+              <span class="sr-only">Voz</span>
+              <select id="select-voz" class="select-no-livro" aria-label="Voz"></select>
+            </label>
+            <div class="controle-velocidade" aria-label="Velocidade">
+              <button id="btn-vel-menos" class="btn-micro btn-no-livro" type="button" aria-label="Diminuir velocidade">−</button>
+              <span id="valor-velocidade" class="valor-velocidade">1,0×</span>
+              <button id="btn-vel-mais" class="btn-micro btn-no-livro" type="button" aria-label="Aumentar velocidade">+</button>
+            </div>
+            <label class="controle-compacto" for="select-timer">
+              <span class="sr-only">Timer para dormir</span>
+              <select id="select-timer" class="select-no-livro" aria-label="Timer para dormir">
+                <option value="0">Dormir: não</option>
+                <option value="15">15 min</option>
+                <option value="30">30 min</option>
+                <option value="60">60 min</option>
+                <option value="fim_capitulo">Fim do cap.</option>
+              </select>
+            </label>
+            <label class="controle-volume" for="input-volume">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+              </svg>
+              <span class="sr-only">Volume</span>
+              <input id="input-volume" class="range-no-livro" type="range" min="0" max="1" step="0.05" value="1">
+            </label>
+          </div>
+
+          <button id="btn-opcoes-mobile" class="btn-icone btn-no-livro somente-mobile" type="button" aria-label="Opções de áudio" aria-expanded="false" aria-controls="painel-opcoes-mobile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/>
+              <circle cx="16" cy="6" r="2"/>
+              <circle cx="10" cy="12" r="2"/>
+              <circle cx="18" cy="18" r="2"/>
+            </svg>
+          </button>
+        </div>
+        <p id="tocador-motivo" class="tocador-motivo" role="status" aria-live="polite" hidden></p>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Painel lateral: Sumário -->
+  <aside id="painel-sumario" class="painel-lateral" role="dialog" aria-modal="true" aria-labelledby="titulo-sumario" hidden>
+    <div class="painel-cabecalho">
+      <h2 id="titulo-sumario">Sumário</h2>
+      <button id="btn-fechar-sumario" class="btn-icone" type="button" aria-label="Fechar sumário">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="painel-busca">
+      <label class="sr-only" for="input-busca-sumario">Buscar capítulo</label>
+      <input id="input-busca-sumario" type="search" placeholder="Buscar capítulo…" autocomplete="off">
+    </div>
+    <nav id="lista-sumario" class="lista-sumario" aria-label="Lista de capítulos"></nav>
+  </aside>
+
+  <!-- Painel: Preparar livro -->
+  <aside id="painel-preparar" class="painel-lateral painel-preparar" role="dialog" aria-modal="true" aria-labelledby="titulo-preparar" hidden>
+    <div class="painel-cabecalho">
+      <h2 id="titulo-preparar">Preparar livro</h2>
+      <button id="btn-fechar-preparar" class="btn-icone" type="button" aria-label="Fechar painel de preparo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="painel-corpo">
+      <div class="preparar-linha">
+        <div class="preparar-voz-info">
+          <span class="rotulo-opcao">Voz</span>
+          <strong id="preparar-voz" class="preparar-voz-nome">—</strong>
+        </div>
+        <button id="btn-amostra-voz" class="btn btn-secundario btn-amostra" type="button" aria-label="Ouvir amostra da voz escolhida">
+          Ouvir amostra
+        </button>
+      </div>
+      <p id="preparar-amostra-erro" class="mensagem-erro" role="alert" hidden></p>
+
+      <div class="campo-opcao">
+        <p id="preparar-estado" class="preparar-estado" aria-live="polite">Ainda não preparado</p>
+        <div id="preparar-barra" class="barra-preparar" role="progressbar" aria-label="Progresso do preparo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="preparar-barra-cheia" class="barra-preparar-cheia" style="width: 0%"></div>
+        </div>
+        <div class="preparar-detalhes">
+          <span id="preparar-frases">0 de 0 frases</span>
+          <span id="preparar-espaco">0 KB</span>
+        </div>
+        <p id="preparar-tempo" class="preparar-tempo" hidden></p>
+        <p id="preparar-modo-janela" class="preparar-dica" hidden>Modo janela: só parte do áudio fica guardada por vez (capítulo atual, os 2 anteriores e o trecho à frente).</p>
+        <p id="preparar-aviso" class="preparar-dica" hidden>Esta voz é caprichada e lenta: cada hora de áudio leva cerca de 1 hora e 40 minutos. Deixe preparando antes, para ouvir sem nenhuma pausa; o computador continua livre para outras coisas.</p>
+      </div>
+
+      <div class="preparar-acoes">
+        <button id="btn-preparar-acao" class="btn btn-primario" type="button">Preparar</button>
+        <button id="btn-baixar-capitulo" class="btn btn-secundario" type="button" disabled>Baixar capítulo (WAV)</button>
+        <p id="preparar-dica-cap" class="preparar-dica"></p>
+        <button id="btn-apagar-audio" class="btn btn-perigo-sutil" type="button" hidden>Apagar áudio</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Painel: Aparência -->
+  <aside id="painel-aparencia" class="painel-lateral" role="dialog" aria-modal="true" aria-labelledby="titulo-aparencia" hidden>
+    <div class="painel-cabecalho">
+      <h2 id="titulo-aparencia">Aparência</h2>
+      <button id="btn-fechar-aparencia" class="btn-icone" type="button" aria-label="Fechar aparência">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="painel-corpo">
+      <div class="campo-opcao">
+        <span class="rotulo-opcao">Tema</span>
+        <div class="grupo-opcoes" role="group" aria-label="Tema">
+          <button type="button" class="opcao-chip" data-tema="claro">Claro</button>
+          <button type="button" class="opcao-chip" data-tema="sepia">Sépia</button>
+          <button type="button" class="opcao-chip" data-tema="escuro">Escuro</button>
+        </div>
+      </div>
+
+      <div class="campo-opcao">
+        <label class="rotulo-opcao" for="select-fonte">Fonte de leitura</label>
+        <select id="select-fonte" class="campo-select">
+          <option value="atkinson">Atkinson Hyperlegible</option>
+          <option value="literata">Literata (serifa)</option>
+          <option value="opendyslexic">OpenDyslexic</option>
+          <option value="bricolage">Bricolage Grotesque</option>
+        </select>
+      </div>
+
+      <div class="campo-opcao">
+        <div class="linha-rotulo">
+          <label class="rotulo-opcao" for="input-tamanho">Tamanho do texto</label>
+          <span id="valor-tamanho" class="valor-opcao">22 px</span>
+        </div>
+        <input id="input-tamanho" type="range" min="16" max="48" step="1" value="22">
+      </div>
+
+      <div class="campo-opcao">
+        <div class="linha-rotulo">
+          <label class="rotulo-opcao" for="input-entrelinha">Entrelinha</label>
+          <span id="valor-entrelinha" class="valor-opcao">1,65</span>
+        </div>
+        <input id="input-entrelinha" type="range" min="1.3" max="2.4" step="0.05" value="1.65">
+      </div>
+
+      <div class="campo-opcao">
+        <div class="linha-rotulo">
+          <label class="rotulo-opcao" for="input-largura">Largura da coluna</label>
+          <span id="valor-largura" class="valor-opcao">68 ch</span>
+        </div>
+        <input id="input-largura" type="range" min="42" max="90" step="2" value="68">
+      </div>
+
+      <div class="campo-opcao">
+        <label class="opcao-checkbox" for="check-destacar-palavra">
+          <input id="check-destacar-palavra" type="checkbox" checked>
+          <span>Destacar palavra atual (estimativa)</span>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Painel: Opções de áudio no celular -->
+  <aside id="painel-opcoes-mobile" class="painel-inferior" role="dialog" aria-modal="true" aria-labelledby="titulo-opcoes-mobile" hidden>
+    <div class="painel-cabecalho">
+      <h2 id="titulo-opcoes-mobile">Opções de áudio</h2>
+      <button id="btn-fechar-opcoes-mobile" class="btn-icone" type="button" aria-label="Fechar opções de áudio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="painel-corpo">
+      <div class="campo-opcao">
+        <label class="rotulo-opcao" for="select-voz-mobile">Voz</label>
+        <select id="select-voz-mobile" class="campo-select"></select>
+      </div>
+      <div class="campo-opcao">
+        <div class="linha-rotulo">
+          <label class="rotulo-opcao" for="input-velocidade-mobile">Velocidade</label>
+          <span id="valor-velocidade-mobile" class="valor-opcao">1,0×</span>
+        </div>
+        <input id="input-velocidade-mobile" type="range" min="0.5" max="3" step="0.1" value="1">
+      </div>
+      <div class="campo-opcao">
+        <label class="rotulo-opcao" for="select-timer-mobile">Timer para dormir</label>
+        <select id="select-timer-mobile" class="campo-select">
+          <option value="0">Desligado</option>
+          <option value="15">15 minutos</option>
+          <option value="30">30 minutos</option>
+          <option value="60">60 minutos</option>
+          <option value="fim_capitulo">Fim do capítulo</option>
+        </select>
+      </div>
+      <div class="campo-opcao">
+        <div class="linha-rotulo">
+          <label class="rotulo-opcao" for="input-volume-mobile">Volume</label>
+          <span id="valor-volume-mobile" class="valor-opcao">100%</span>
+        </div>
+        <input id="input-volume-mobile" type="range" min="0" max="1" step="0.05" value="1">
+      </div>
+      <div class="campo-opcao acoes-mobile-extras">
+        <button id="btn-atalhos-mobile" class="btn btn-secundario" type="button">Atalhos</button>
+        <button id="btn-excluir-mobile" class="btn btn-perigo" type="button">Excluir livro</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Diálogo: Colar texto -->
+  <dialog id="modal-colar-texto" class="modal" aria-labelledby="titulo-colar-texto">
+    <form id="form-colar-texto" method="dialog" class="modal-form">
+      <div class="painel-cabecalho">
+        <h2 id="titulo-colar-texto">Colar texto</h2>
+        <button id="btn-fechar-colar" class="btn-icone" type="button" aria-label="Fechar janela">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="campo-opcao">
+        <label class="rotulo-opcao" for="input-titulo-texto">Título</label>
+        <input id="input-titulo-texto" class="campo-texto" type="text" placeholder="Ex.: Artigo ou conto" maxlength="300">
+      </div>
+      <div class="campo-opcao">
+        <label class="rotulo-opcao" for="input-corpo-texto">Texto</label>
+        <textarea id="input-corpo-texto" class="campo-textarea" rows="10" placeholder="Cole o texto aqui…" required></textarea>
+      </div>
+      <p id="erro-colar-texto" class="mensagem-erro" role="alert" hidden></p>
+      <div class="modal-acoes">
+        <button id="btn-cancelar-colar" class="btn btn-secundario" type="button">Cancelar</button>
+        <button id="btn-enviar-colar" class="btn btn-primario" type="submit">Importar texto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Diálogo: Confirmar apagar áudio -->
+  <dialog id="modal-apagar-audio" class="modal modal-compacto" aria-labelledby="titulo-apagar-audio">
+    <div class="modal-form">
+      <h2 id="titulo-apagar-audio">Apagar áudio?</h2>
+      <p id="texto-confirmar-apagar-audio" class="modal-descricao"></p>
+      <div class="modal-acoes">
+        <button id="btn-cancelar-apagar-audio" class="btn btn-secundario" type="button">Cancelar</button>
+        <button id="btn-confirmar-apagar-audio" class="btn btn-perigo" type="button">Apagar áudio</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diálogo: Confirmar exclusão -->
+  <dialog id="modal-excluir" class="modal modal-compacto" aria-labelledby="titulo-excluir">
+    <div class="modal-form">
+      <h2 id="titulo-excluir">Excluir livro?</h2>
+      <p id="texto-confirmar-excluir" class="modal-descricao"></p>
+      <div class="modal-acoes">
+        <button id="btn-cancelar-excluir" class="btn btn-secundario" type="button">Cancelar</button>
+        <button id="btn-confirmar-excluir" class="btn btn-perigo" type="button">Excluir</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diálogo: Atalhos -->
+  <dialog id="modal-atalhos" class="modal modal-compacto" aria-labelledby="titulo-atalhos">
+    <div class="modal-form">
+      <div class="painel-cabecalho">
+        <h2 id="titulo-atalhos">Atalhos de teclado</h2>
+        <button id="btn-fechar-atalhos" class="btn-icone" type="button" aria-label="Fechar atalhos">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+      <dl class="lista-atalhos">
+        <div><dt><kbd>Espaço</kbd></dt><dd>Tocar ou pausar</dd></div>
+        <div><dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>Frase anterior / próxima</dd></div>
+        <div><dt><kbd>Shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd></dt><dd>Capítulo anterior / próximo</dd></div>
+        <div><dt><kbd>+</kbd> / <kbd>−</kbd></dt><dd>Aumentar / diminuir velocidade</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Alternar modo Foco</dd></div>
+        <div><dt><kbd>S</kbd></dt><dd>Abrir ou fechar sumário</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Fechar painel ou voltar</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>Mostrar esta lista</dd></div>
+      </dl>
+    </div>
+  </dialog>
+
+  <!-- Overlay de arrastar arquivos na janela inteira -->
+  <div id="overlay-arrastar" class="overlay-arrastar" hidden>
+    <div class="overlay-arrastar-caixa">
+      <p class="overlay-arrastar-titulo">Solte para importar</p>
+      <p class="overlay-arrastar-sub">Os livros entrarão na sua estante imediatamente.</p>
+    </div>
+  </div>
+
+  <!-- Fundo de painéis laterais -->
+  <div id="backdrop-painel" class="backdrop-painel" hidden></div>
+
+  <!-- Notificação discreta (toast) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

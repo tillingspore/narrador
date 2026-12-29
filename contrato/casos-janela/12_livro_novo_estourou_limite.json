@@ -1,0 +1,32 @@
+{
+  "nome": "livro_novo_estourou_limite",
+  "descricao": "Livro em modo inteiro com preservar=false cuja soma real passa do limite vira janela mesmo sem pendentes e apaga o excedente.",
+  "cfg": {
+    "limite": 100,
+    "teto": 150,
+    "minimo_segundos": 40,
+    "capitulos_atras": 2,
+    "blocos_ouvidos_minimos": 2
+  },
+  "entrada": {
+    "blocos": [
+      {"indice": 0, "capitulo": 0, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 1, "capitulo": 0, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 2, "capitulo": 1, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 3, "capitulo": 1, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 4, "capitulo": 2, "bytes": 25, "segundos": 20, "pronto": true},
+      {"indice": 5, "capitulo": 2, "bytes": 25, "segundos": 20, "pronto": true}
+    ],
+    "posicao": 0,
+    "modo": "inteiro",
+    "ja_pronto": false,
+    "confirmada": true,
+    "preservar": false
+  },
+  "esperado": {
+    "modo": "janela",
+    "apagar": [5, 4],
+    "gerar": [],
+    "pronto": true
+  }
+}

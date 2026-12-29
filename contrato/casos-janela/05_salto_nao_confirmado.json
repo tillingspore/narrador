@@ -1,0 +1,33 @@
+{
+  "nome": "salto_nao_confirmado",
+  "descricao": "Em salto recente (confirmada=false), nada é apagado e gera apenas p e o mínimo à frente.",
+  "cfg": {
+    "limite": 100,
+    "teto": 150,
+    "minimo_segundos": 40,
+    "capitulos_atras": 2,
+    "blocos_ouvidos_minimos": 2
+  },
+  "entrada": {
+    "blocos": [
+      {"indice": 0, "capitulo": 0, "bytes": 30, "segundos": 20, "pronto": true},
+      {"indice": 1, "capitulo": 1, "bytes": 30, "segundos": 20, "pronto": true},
+      {"indice": 2, "capitulo": 2, "bytes": 30, "segundos": 20, "pronto": true},
+      {"indice": 3, "capitulo": 3, "bytes": 30, "segundos": 20, "pronto": false},
+      {"indice": 4, "capitulo": 4, "bytes": 30, "segundos": 20, "pronto": false},
+      {"indice": 5, "capitulo": 4, "bytes": 30, "segundos": 20, "pronto": false},
+      {"indice": 6, "capitulo": 4, "bytes": 30, "segundos": 20, "pronto": false}
+    ],
+    "posicao": 4,
+    "modo": "janela",
+    "ja_pronto": true,
+    "confirmada": false,
+    "preservar": false
+  },
+  "esperado": {
+    "modo": "janela",
+    "apagar": [],
+    "gerar": [4, 5],
+    "pronto": false
+  }
+}

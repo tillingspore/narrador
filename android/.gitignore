@@ -1,0 +1,7 @@
+.gradle/
+build/
+*/build/
+.kotlin/
+local.properties
+app/libs/
+app/src/main/assets/kokoro/

@@ -1,0 +1,30 @@
+{
+  "nome": "livro_antigo_inteiro_acima_limite",
+  "descricao": "Livro antigo com preservar=true, mesmo acima do limite, permanece inteiro e nada é apagado.",
+  "cfg": {
+    "limite": 100,
+    "teto": 150,
+    "minimo_segundos": 40,
+    "capitulos_atras": 2,
+    "blocos_ouvidos_minimos": 2
+  },
+  "entrada": {
+    "blocos": [
+      {"indice": 0, "capitulo": 0, "bytes": 50, "segundos": 30, "pronto": true},
+      {"indice": 1, "capitulo": 1, "bytes": 50, "segundos": 30, "pronto": true},
+      {"indice": 2, "capitulo": 2, "bytes": 50, "segundos": 30, "pronto": true},
+      {"indice": 3, "capitulo": 3, "bytes": 50, "segundos": 30, "pronto": true}
+    ],
+    "posicao": 3,
+    "modo": "inteiro",
+    "ja_pronto": true,
+    "confirmada": true,
+    "preservar": true
+  },
+  "esperado": {
+    "modo": "inteiro",
+    "apagar": [],
+    "gerar": [],
+    "pronto": true
+  }
+}
